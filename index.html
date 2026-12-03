@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corsa passo passo</title>
+<meta name="theme-color" content="#c43d27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Corsa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un allenatore calmo e pratico, frasi brevi, nessuna enfasi
+   IDEA: il pettorale di gara e la pista d'atletica in tartan
+   PICTURE: il pettorale con il numero dell'uscita e la striscia della seduta (corsa e camminata in scala)
+   COLOUR and TYPE: rosso tartan, bianco, grigio pietra; di notte asfalto. Barlow Condensed per numeri e titoli, Barlow per il testo
+   LAYOUT: una colonna da telefono, barra in basso con quattro sezioni, schede a tutta larghezza */
+:root{color-scheme:light dark;--bg:#ece9e4;--card:#fff;--ink:#1c1b1a;--mute:#6b655e;--line:#d8d2c8;--red:#c43d27;--red2:#9e2f1d;--walk:#efc7ba;--pale:#f6f4f1;--warn:#8a4b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121314;--card:#1d1e20;--ink:#f2efeb;--mute:#a39d95;--line:#34353a;--red:#e2553c;--red2:#ff8a70;--walk:#6e3c31;--pale:#26272a;--warn:#f2b25c}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121314;--card:#1d1e20;--ink:#f2efeb;--mute:#a39d95;--line:#34353a;--red:#e2553c;--red2:#ff8a70;--walk:#6e3c31;--pale:#26272a;--warn:#f2b25c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:.2px}
+h1{font-size:28px;margin:0}h2{font-size:24px;margin:0 0 10px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px 14px;background:var(--red);color:#fff}
+#saveInfo{font-size:13px;color:rgba(255,255,255,.85);text-align:right}
+main{padding:12px 14px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border:1px solid var(--line)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.status{margin:4px 2px 10px;color:var(--mute);font-size:15px}
+.bib{position:relative;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 24px -14px rgba(0,0,0,.45);border:1px solid var(--line)}
+.bib::before,.bib::after,.bib .pins::before,.bib .pins::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--line);top:52px;left:12px}
+.bib::after{left:auto;right:12px}.bib .pins::before{top:auto;bottom:12px}.bib .pins::after{top:auto;bottom:12px;left:auto;right:12px}
+.bib-top{background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font:600 15px Barlow,sans-serif}
+.bib-top b{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.5px}
+.bib-body{padding:6px 30px 22px;text-align:center}
+.bib-num{font:700 clamp(84px,28vw,120px)/1 "Barlow Condensed",sans-serif;color:var(--red);margin:6px 0 2px}
+.bib-desc{font:700 24px/1.15 "Barlow Condensed",sans-serif;text-wrap:balance}
+.bib-tot{margin-top:6px;color:var(--mute);font-size:15px}
+.tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:var(--pale);border:1px solid var(--line);font-size:13px}
+.strip{display:flex;gap:2px;height:30px;margin:16px 0 6px;border-radius:6px;overflow:hidden}
+.strip i{display:block;min-width:2px}
+.s-r{background:var(--red)}.s-w{background:var(--walk)}.s-x{background:repeating-linear-gradient(135deg,var(--line) 0 5px,var(--pale) 5px 10px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg-r::before{background:var(--red)}.lg-w::before{background:var(--walk)}.lg-x::before{background:repeating-linear-gradient(135deg,var(--line) 0 3px,var(--pale) 3px 6px)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.advice{border-left:4px solid var(--red);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px;margin:12px 0;font-size:15px}
+.advice.warn{border-color:var(--warn)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--red)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.4px;margin:12px 0}
+.btn{min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:transparent}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px}
+.pl div{background:var(--pale);border-radius:10px;padding:8px 2px}
+.pl b{display:block;font:700 24px "Barlow Condensed",sans-serif}.pl span{font-size:13px;color:var(--mute)}
+.ladder{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:12px 0 6px}
+.ladder i{height:12px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.ladder i.d{background:var(--red)}.ladder i.c{background:var(--pale);outline:2px solid var(--red)}
+.ladder i.c em{position:absolute;inset:0 auto 0 0;background:var(--red);opacity:.55}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}.kv b{text-align:right;white-space:nowrap}
+.lv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.lv:first-of-type{border-top:0}
+.lv .n{grid-row:span 2;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif;background:var(--pale);border:1px solid var(--line)}
+.lv.done .n{background:var(--red);border-color:var(--red);color:#fff}.lv.cur .n{border:2px solid var(--red);color:var(--red)}
+.lv .t{font-weight:600}.lv .m{font-size:14px;color:var(--mute)}
+.lv .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;grid-column:2}
+.ed label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+input,textarea,select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+input[type=number]{text-align:center;padding:8px 4px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:inherit}
+.entry:first-child{border-top:0}
+.entry .d{font-weight:600}.entry .note{grid-column:1/-1;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.badge{font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap;align-self:start}
+.badge.ok{background:var(--red);color:#fff}.badge.no{border:1px solid var(--line);color:var(--mute)}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.bars .b{height:14px;background:var(--pale);border-radius:4px;overflow:hidden}.bars .b i{display:block;height:100%;background:var(--red)}
+.bars span{white-space:nowrap;color:var(--mute)}.bars strong{white-space:nowrap;text-align:right}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:700 22px Barlow,sans-serif}
+.step b{min-width:2.2em;text-align:center;font:700 22px "Barlow Condensed",sans-serif}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{min-height:58px;border:0;background:none;color:var(--mute);font:600 14px Barlow,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--red)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.fat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fat button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:700 20px "Barlow Condensed",sans-serif}
+.fat button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.field{margin:14px 0}.field>label,.field>.lab{display:block;font-weight:600;margin-bottom:6px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--red)}
+#toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.empty{text-align:center;padding:18px 8px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><h1>Corsa passo passo</h1><div id="saveInfo"></div></header>
+<main>
+  <section class="view on" id="v-oggi" aria-label="Oggi">
+    <div id="install"></div>
+    <p class="status" id="lastInfo"></p>
+    <div id="bibBox"></div>
+    <div id="advice"></div>
+    <div class="seg" role="group" aria-label="Tipo di uscita">
+      <button data-act="tipo" data-t="normale" aria-pressed="true">Normale</button>
+      <button data-act="tipo" data-t="facile" aria-pressed="false">Facile</button>
+    </div>
+    <button class="big" data-act="log">Ho fatto questa uscita</button>
+    <div class="card" id="pacelab"></div>
+    <div class="card" id="progress"></div>
+  </section>
+  <section class="view" id="v-livelli" aria-label="Livelli">
+    <div class="card"><h2>Livelli</h2><p class="mute small" id="lvIntro"></p><div id="lvList"></div><div class="row" id="lvBtns" style="margin-top:12px"></div></div>
+  </section>
+  <section class="view" id="v-diario" aria-label="Diario">
+    <div class="card"><h2>Minuti di corsa a settimana</h2><div id="weeks"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Diario</h2><button class="btn" data-act="log">+ Uscita passata</button></div><div id="logList"></div></div>
+    <button class="btn" style="width:100%" data-act="export">Esporta per Excel (CSV)</button>
+  </section>
+  <section class="view" id="v-impostazioni" aria-label="Impostazioni">
+    <div class="card"><h2>Impostazioni</h2><div id="sets"></div></div>
+    <div class="card"><h2>Dati e backup</h2><p class="small mute" id="dataInfo"></p>
+      <div class="row"><button class="btn" data-act="bfile">Salva backup su file</button><button class="btn" data-act="bpick">Ripristina da file</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bcopy">Copia backup</button><button class="btn ghost" data-act="bopen">Incolla backup</button></div>
+      <input type="file" id="bFile" accept=".json,application/json,text/plain" hidden>
+      <div class="row" style="margin-top:10px"><button class="btn danger" data-act="reset">Cancella tutti i dati</button></div>
+    </div>
+  </section>
+</main>
+<nav aria-label="Sezioni">
+  <button data-act="tab" data-v="oggi" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
+  <button data-act="tab" data-v="livelli"><svg viewBox="0 0 24 24"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg>Livelli</button>
+  <button data-act="tab" data-v="diario"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Diario</button>
+  <button data-act="tab" data-v="impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Impostazioni</button>
+</nav>
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const DEF_LEVELS=[[1,2,10,0],[2,2,7,0],[3,2,6,0],[5,2,4,0],[8,2,3,0],[13,2,2,0],[20,2,1,8],[25,0,1,0],[30,0,1,0]].map(([run,walk,reps,extra])=>({run,walk,reps,extra}));
+const DEF_SET={perWeek:2,perLevel:3,soglia:7,rest:1,warm:5,cool:5};
+const LIM={perWeek:[1,6],perLevel:[1,6],soglia:[5,10],rest:[0,3],warm:[0,15],cool:[0,15]};
+const GG=['dom','lun','mar','mer','gio','ven','sab'];
+const KEY='corsa-passo-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>toStr(new Date());
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return toStr(d)};
+const diff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const fmtD=s=>{const d=parseD(s);return `${GG[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
+const rel=n=>n===0?'oggi':n===1?'ieri':`${n} giorni fa`;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fresh=()=>({v:1,updated:0,settings:{...DEF_SET},levels:DEF_LEVELS.map(l=>({...l})),log:[]});
+
+function normalize(d){
+  const s=fresh();if(!d||typeof d!=='object')return s;
+  s.updated=Number(d.updated)||0;
+  for(const k in DEF_SET){const v=Number(d.settings&&d.settings[k]);if(Number.isFinite(v))s.settings[k]=clamp(Math.round(v),LIM[k][0],LIM[k][1])}
+  if(Array.isArray(d.levels)&&d.levels.length)s.levels=d.levels.map(l=>({run:clamp(+l.run||1,1,90),walk:clamp(+l.walk||0,0,30),reps:clamp(+l.reps||1,1,30),extra:clamp(+l.extra||0,0,60)}));
+  if(Array.isArray(d.log))s.log=d.log.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>e.kind==='livello'?{id:String(e.id||uid()),kind:'livello',date:e.date,level:Math.max(1,+e.level||1),ts:+e.ts||0}:{id:String(e.id||uid()),kind:'uscita',date:e.date,tipo:e.tipo==='facile'?'facile':'normale',fatica:clamp(+e.fatica||5,1,10),dolore:!!e.dolore,note:String(e.note||'').slice(0,500),ts:+e.ts||0});
+  return s;
+}
+let S=fresh();
+try{const t=localStorage.getItem(KEY);if(t)S=normalize(JSON.parse(t))}catch(e){}
+
+const runMin=l=>l.run*l.reps+l.extra, walkMin=l=>l.walk*l.reps;
+function desc(l){if(l.walk===0)return `${runMin(l)}' di corsa continua`;return `${l.run}' corsa + ${l.walk}' camminata`+(l.reps>1?` × ${l.reps}`:'')+(l.extra?` + ${l.extra}' corsa`:'')}
+function segs(l){const st=S.settings,a=[];if(st.warm)a.push(['x',st.warm]);
+  if(l.walk===0)a.push(['r',runMin(l)]);else{for(let i=0;i<l.reps;i++){a.push(['r',l.run]);a.push(['w',l.walk])}if(l.extra)a.push(['r',l.extra])}
+  if(st.cool)a.push(['x',st.cool]);return a}
+const total=l=>runMin(l)+walkMin(l)+S.settings.warm+S.settings.cool;
+
+function replay(){
+  const st=S.settings,n=S.levels.length;
+  const items=[...S.log].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+  let lv=1,c=0;const info={};
+  for(const e of items){
+    if(e.kind==='livello'){lv=clamp(e.level,1,n);c=0;continue}
+    const cur=Math.min(lv,n);let level=cur,counts=false,why='';
+    if(e.tipo==='facile'){level=Math.max(1,cur-1);why='uscita facile'}
+    else if(e.dolore)why='dolore';
+    else if(e.fatica>=st.soglia)why='fatica '+e.fatica;
+    else if(lv>n)why='programma finito';
+    else{counts=true;c++;if(c>=st.perLevel){lv++;c=0}}
+    info[e.id]={level,counts,why};
+  }
+  return {lv,c,n,info,items,done:lv>n};
+}
+const sessions=()=>S.log.filter(e=>e.kind==='uscita');
+function lastSession(){let L=null;for(const e of sessions())if(!L||e.date>L.date||(e.date===L.date&&e.ts>L.ts))L=e;return L}
+
+function advise(){
+  const t=today(),L=lastSession(),st=S.settings;
+  const recent=sessions().filter(e=>e.tipo==='normale'&&diff(e.date,t)>=0&&diff(e.date,t)<=6).length;
+  if(!L)return{tipo:'normale',msg:'Prima uscita: parti piano, devi riuscire a parlare mentre corri.'};
+  const g=diff(L.date,t);
+  if(g<=0)return{tipo:'facile',warn:1,msg:"Oggi hai già registrato un'uscita. Ora si riposa."};
+  if(g<=st.rest)return{tipo:'facile',warn:1,msg:`Hai corso ${rel(g)}: meglio un giorno di riposo. Se esci comunque, scegli l'uscita Facile.`};
+  if(recent>=3)return{tipo:'facile',warn:1,msg:"Hai già fatto 3 allenamenti negli ultimi 7 giorni: oggi riposo o uscita Facile."};
+  if(g>=10)return{tipo:'facile',warn:1,msg:`Sei fermo da ${g} giorni: riparti con un'uscita Facile (livello precedente), poi riprendi il programma.`};
+  if(g>=7)return{tipo:'normale',msg:`Ultima uscita ${rel(g)}. Se oggi la senti pesante, segna la fatica com'è: il livello si ripeterà da solo.`};
+  return{tipo:'normale',msg:`Ultima uscita ${rel(g)}: oggi va bene per l'uscita normale.`};
+}
+
+let tipoOggi=null,view='oggi',F=null,LE=null,delArm=false;
+
+function bibHTML(level,num,tipo,R){
+  const l=S.levels[level-1];
+  const sg=segs(l),tot=total(l);
+  const strip=sg.map(([t,m])=>`<i class="s-${t}" style="flex:${m} 1 0"></i>`).join('');
+  return `<div class="bib"><span class="pins"></span>
+  <div class="bib-top"><span>Uscita</span><b>LIVELLO ${level} DI ${R.n}</b></div>
+  <div class="bib-body"><div class="bib-num">${num}</div>
+  <div class="bib-desc">${esc(desc(l))}</div>
+  <div class="bib-tot">${tot} minuti in tutto · ${runMin(l)}' di corsa</div>
+  ${tipo==='facile'?`<span class="tag">Uscita facile: ${level<Math.min(R.lv,R.n)?'livello precedente':'ripeti con calma'}, non conta per avanzare</span>`:''}
+  <div class="strip" aria-hidden="true">${strip}</div>
+  <div class="ticks"><span>0'</span><span>${tot}'</span></div>
+  <div class="legend"><span class="lg-r">corsa</span><span class="lg-w">camminata</span><span class="lg-x">riscaldamento e defaticamento</span></div>
+  </div></div>`;
+}
+
+function renderOggi(R){
+  const L=lastSession(),A=advise();
+  if(tipoOggi===null)tipoOggi=A.tipo;
+  $('lastInfo').textContent=L?`Ultima uscita: ${fmtD(L.date)} · ${rel(diff(L.date,today()))}`:'Nessuna uscita registrata';
+  $('advice').innerHTML=`<div class="advice${A.warn?' warn':''}">${esc(A.msg)}</div>`;
+  document.querySelectorAll('[data-act=tipo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipoOggi));
+  const cur=Math.min(R.lv,R.n),level=tipoOggi==='facile'?Math.max(1,cur-1):cur,l=S.levels[level-1];
+  let top='';
+  if(R.done)top=`<div class="card" style="text-align:center"><div class="cond" style="font-size:40px;color:var(--red)">Obiettivo raggiunto</div><p>Hai completato tutti i ${R.n} livelli. Per continuare aggiungi nuovi livelli nella sezione Livelli (per esempio 35' e 40' di corsa continua).</p></div>`;
+  $('bibBox').innerHTML=top+bibHTML(level,sessions().length+1,tipoOggi,R);
+  const st=S.settings;
+  $('pacelab').innerHTML=l.walk===0
+    ?`<h2>Timer</h2><p class="mute" style="margin:0">Corsa continua: il timer non serve, ti basta il tempo su Strava. Cammina ${st.warm}' prima e ${st.cool}' dopo.</p>`
+    :`<h2>Impostazioni Pacelab</h2><div class="pl"><div><b>${l.run}m</b><span>Work</span></div><div><b>${l.walk}m</b><span>Rest</span></div><div><b>${l.reps+(l.extra?1:0)}</b><span>Sets</span></div><div><b>${st.warm?st.warm+'m':'off'}</b><span>Warmup</span></div></div>
+     <p class="small mute" style="margin:10px 0 0">Rounds 1.${l.extra?` Nell'ultima corsa fermati dopo ${l.extra}'.`:''} A fine timer cammina ancora ${st.cool}' con Strava acceso.</p>`;
+  const lad=S.levels.map((_,i)=>{const k=i+1;if(k<R.lv)return'<i class="d"></i>';if(k===R.lv&&!R.done)return`<i class="c"><em style="width:${R.c/st.perLevel*100}%"></em></i>`;return'<i></i>'}).join('');
+  const remain=R.done?0:(R.n-R.lv)*st.perLevel+(st.perLevel-R.c);
+  const doneV=R.n*st.perLevel-remain,pct=Math.round(doneV/(R.n*st.perLevel)*100);
+  const minutes=sessions().reduce((s,e)=>s+runMin(S.levels[R.info[e.id].level-1]),0);
+  const end=addDays(today(),Math.ceil(remain*7/st.perWeek));
+  $('progress').innerHTML=`<h2>Avanzamento</h2>
+   <div class="kv"><span>${R.done?'Programma completato':`Livello ${R.lv}: uscite valide`}</span><b>${R.done?'✓':`${R.c} di ${st.perLevel}`}</b></div>
+   <div class="ladder" aria-label="Livelli completati">${lad}</div>
+   <div class="kv"><span>Programma completato</span><b>${pct}%</b><span>Uscite registrate</span><b>${sessions().length}</b><span>Minuti di corsa in tutto</span><b>${minutes}'</b>
+   ${R.done?'':`<span>Fine stimata (${st.perWeek} uscite a settimana)</span><b>${fmtD(end)}/${String(parseD(end).getFullYear()).slice(2)}</b>`}</div>
+   <p class="small mute" style="margin:10px 0 0">Un'uscita è valida se è Normale, con fatica sotto ${st.soglia} e senza dolore. Con ${st.perLevel} uscite valide passi al livello successivo.</p>`;
+}
+
+function renderLivelli(R){
+  const st=S.settings;
+  $('lvIntro').textContent=`Ogni livello si completa con ${st.perLevel} uscite valide (fatica sotto ${st.soglia}, nessun dolore). Riscaldamento e defaticamento si aggiungono da soli.`;
+  if(LE){
+    $('lvList').innerHTML=LE.map((l,i)=>`<div class="lv"><div class="n">${i+1}</div><div class="t">${esc(desc(l))}</div>
+      <div class="ed">${[['run','Corsa'],['walk','Cammina'],['reps','Ripeti'],['extra','Corsa fin.']].map(([f,t])=>`<label>${t}<input type="number" inputmode="numeric" data-i="${i}" data-f="${f}" value="${l[f]}"></label>`).join('')}</div>
+      <div class="acts">${LE.length>1?`<button class="btn danger" data-act="lvdel" data-i="${i}">Elimina livello</button>`:''}</div></div>`).join('');
+    $('lvBtns').innerHTML='<button class="btn" data-act="lvadd">+ Aggiungi livello</button><button class="btn red" data-act="lvsave">Salva livelli</button><button class="btn ghost" data-act="lvcancel">Annulla</button><button class="btn ghost" data-act="lvdef">Livelli originali</button>';
+    return;
+  }
+  $('lvList').innerHTML=S.levels.map((l,i)=>{const k=i+1,done=k<R.lv,cur=k===R.lv&&!R.done;
+    const stat=done?'completato':cur?`in corso · ${R.c} di ${st.perLevel}`:'';
+    return `<div class="lv${done?' done':''}${cur?' cur':''}"><div class="n">${k}</div><div class="t">${esc(desc(l))}</div>
+    <div class="m">corsa ${runMin(l)}' · camminata ${walkMin(l)}' · totale ${total(l)}'${stat?' · <b>'+stat+'</b>':''}</div>
+    ${cur?'':`<div class="acts"><button class="btn" data-act="restart" data-l="${k}">Riparti da qui</button></div>`}</div>`}).join('');
+  $('lvBtns').innerHTML='<button class="btn" data-act="lvedit">Modifica livelli</button>';
+}
+
+function renderDiario(R){
+  const items=[...R.items].reverse();
+  $('logList').innerHTML=items.length?items.map(e=>{
+    if(e.kind==='livello')return `<button class="entry" data-act="delev" data-id="${esc(e.id)}"><span class="d">${fmtD(e.date)}</span><span class="badge no">tocca per eliminare</span><span class="note">Ripartenza impostata dal livello ${e.level}</span></button>`;
+    const I=R.info[e.id];
+    return `<button class="entry" data-act="edit" data-id="${esc(e.id)}"><span class="d">${fmtD(e.date)}/${String(parseD(e.date).getFullYear()).slice(2)} · ${e.tipo==='facile'?'Facile':'Normale'} · liv. ${I.level}</span>
+    <span class="badge ${I.counts?'ok':'no'}">${I.counts?'valida':'non conta'}</span>
+    <span class="note">Fatica ${e.fatica}${e.dolore?' · dolore':''}${!I.counts&&I.why?' · '+esc(I.why):''}${e.note?' — '+esc(e.note):''}</span></button>`}).join('')
+    :`<p class="empty">Nessuna uscita registrata. Se hai già corso, usa «+ Uscita passata» e scegli la data.</p>`;
+  const mon=s=>{const d=parseD(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return toStr(d)};
+  const w0=mon(today()),weeks=[];
+  for(let i=7;i>=0;i--){const m=addDays(w0,-7*i);weeks.push({m,min:0,n:0})}
+  for(const e of sessions()){const w=weeks.find(x=>x.m===mon(e.date));if(w){w.min+=runMin(S.levels[R.info[e.id].level-1]);w.n++}}
+  const mx=Math.max(10,...weeks.map(w=>w.min));
+  $('weeks').innerHTML=`<div class="bars">${weeks.map(w=>`<span>${fmtD(w.m).slice(4)}</span><div class="b"><i style="width:${w.min/mx*100}%"></i></div><strong>${w.min}'${w.n?` <span class="small">(${w.n})</span>`:''}</strong>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Settimane da lunedì; tra parentesi il numero di uscite.</p>`;
+}
+
+const SETS=[['perWeek','Uscite a settimana','Serve solo a stimare la fine del programma.'],['perLevel','Uscite valide per livello','Quante uscite valide servono per salire di livello.'],['soglia','Soglia di fatica','Da questo valore in su l\'uscita non conta e il livello si ripete.'],['rest','Giorni di riposo minimi','Se corri prima, l\'app ti propone l\'uscita Facile.'],['warm','Riscaldamento (min)','Camminata veloce prima della parte centrale.'],['cool','Defaticamento (min)','Camminata tranquilla alla fine.']];
+function renderImp(){
+  $('sets').innerHTML=SETS.map(([k,t,p])=>`<div class="set"><div><b>${t}</b><p>${p}</p></div><div class="step"><button data-act="step" data-k="${k}" data-d="-1" aria-label="Diminuisci">−</button><b>${S.settings[k]}</b><button data-act="step" data-k="${k}" data-d="1" aria-label="Aumenta">+</button></div></div>`).join('');
+  $('dataInfo').textContent='I dati sono salvati solo su questo telefono, dentro l\'app. Ogni tanto salva un backup su file (per esempio nell\'app File o in iCloud Drive): ti serve se cambi telefono o elimini l\'app.';
+}
+
+function render(){const R=replay();renderOggi(R);renderLivelli(R);renderDiario(R);renderImp();
+  $('saveInfo').textContent='Salvato sul telefono'}
+
+function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}window.scrollTo(0,0)}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function openSheet(html){$('panel').innerHTML=html;$('sheet').classList.add('on');delArm=false}
+function closeSheet(){$('sheet').classList.remove('on');F=null}
+
+function logForm(){
+  const R=replay(),st=S.settings;
+  openSheet(`<h2>${F.id?'Modifica uscita':'Registra uscita'}</h2>
+  <div class="field"><label for="fDate">Data</label><input type="date" id="fDate" value="${F.date}" max="${today()}"></div>
+  <div class="field"><span class="lab">Tipo</span><div class="seg" style="margin:0"><button data-act="ftipo" data-t="normale" aria-pressed="${F.tipo==='normale'}">Normale</button><button data-act="ftipo" data-t="facile" aria-pressed="${F.tipo==='facile'}">Facile</button></div></div>
+  <div class="field"><span class="lab">Fatica percepita (1 facilissimo, 10 sforzo massimo)</span><div class="fat">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="fat" data-n="${n}" aria-pressed="${F.fatica===n}">${n}</button>`).join('')}</div>
+  <p class="small mute" style="margin:6px 0 0">Da ${st.soglia} in su l'uscita non conta e ripeti il livello.</p></div>
+  <label class="check"><input type="checkbox" id="fPain" ${F.dolore?'checked':''}> Ho avuto un dolore (non un semplice affaticamento)</label>
+  <div class="field"><label for="fNote">Note</label><textarea id="fNote" rows="2" maxlength="500" placeholder="Come è andata?">${esc(F.note)}</textarea></div>
+  <p class="small mute" id="fMsg"></p>
+  <div class="row"><button class="btn red" data-act="fsave">Salva</button><button class="btn ghost" data-act="close">Annulla</button>${F.id?'<button class="btn danger" data-act="fdel" style="margin-left:auto">Elimina</button>':''}</div>`);
+}
+
+function confirmSheet(title,text,act,extra=''){openSheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button class="btn red" data-act="${act}" ${extra}>Conferma</button><button class="btn ghost" data-act="close">Annulla</button></div>`)}
+
+async function shareFile(name,text,type){
+  let file=null;try{file=new File([text],name,{type})}catch(e){}
+  if(file&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return true}}catch(e){if(e&&e.name==='AbortError')return true}}
+  try{const u=URL.createObjectURL(file||new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}catch(e){return false}
+}
+function restore(text){try{const d=JSON.parse(text);if(!d||!Array.isArray(d.log))return false;S=normalize(d);tipoOggi=null;save();render();toast('Backup ripristinato');return true}catch(e){return false}}
+const ACT={
+  tab:b=>show(b.dataset.v),
+  tipo:b=>{tipoOggi=b.dataset.t;render()},
+  log:()=>{F={id:null,date:today(),tipo:view==='oggi'?tipoOggi:'normale',fatica:null,dolore:false,note:''};logForm()},
+  edit:b=>{const e=S.log.find(x=>x.id===b.dataset.id);if(!e)return;F={...e};logForm()},
+  ftipo:b=>{F.tipo=b.dataset.t;document.querySelectorAll('[data-act=ftipo]').forEach(x=>x.setAttribute('aria-pressed',x===b))},
+  fat:b=>{F.fatica=+b.dataset.n;document.querySelectorAll('[data-act=fat]').forEach(x=>x.setAttribute('aria-pressed',x===b))},
+  close:closeSheet,
+  fsave:()=>{
+    const date=$('fDate').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('fMsg').textContent='Scegli la data.';return}
+    if(date>today()){$('fMsg').textContent='La data non può essere nel futuro.';return}
+    if(!F.fatica){$('fMsg').textContent='Scegli la fatica da 1 a 10.';return}
+    const before=replay(),editing=!!F.id;
+    const e={id:F.id||uid(),kind:'uscita',date,tipo:F.tipo,fatica:F.fatica,dolore:$('fPain').checked,note:$('fNote').value.trim().slice(0,500),ts:F.ts||Date.now()};
+    const i=S.log.findIndex(x=>x.id===e.id);if(i>=0)S.log[i]=e;else S.log.push(e);
+    const after=replay(),I=after.info[e.id];
+    closeSheet();tipoOggi=null;save();render();
+    if(after.lv>before.lv&&!editing)toast(after.done?'Programma completato!':`Livello ${after.lv} sbloccato`);
+    else toast(I.counts?`Salvata: uscita valida (${after.c} di ${S.settings.perLevel})`:`Salvata: non conta (${I.why}), il livello si ripete`);
+  },
+  fdel:b=>{if(!delArm){delArm=true;b.textContent='Tocca di nuovo per eliminare';return}
+    S.log=S.log.filter(x=>x.id!==F.id);closeSheet();tipoOggi=null;save();render();toast('Uscita eliminata')},
+  restart:b=>confirmSheet(`Ripartire dal livello ${b.dataset.l}?`,`Da oggi il programma riparte dal livello ${b.dataset.l}. Le uscite già registrate restano nel diario.`,'dorestart',`data-l="${b.dataset.l}"`),
+  dorestart:b=>{S.log.push({id:uid(),kind:'livello',date:today(),level:+b.dataset.l,ts:Date.now()});closeSheet();tipoOggi=null;save();render();toast(`Si riparte dal livello ${b.dataset.l}`)},
+  delev:b=>confirmSheet('Eliminare la ripartenza?','Il programma tornerà a calcolare il livello dalle uscite registrate.','dodelev',`data-id="${esc(b.dataset.id)}"`),
+  dodelev:b=>{S.log=S.log.filter(x=>x.id!==b.dataset.id);closeSheet();save();render()},
+  lvedit:()=>{LE=S.levels.map(l=>({...l}));render()},
+  lvadd:()=>{const l=LE[LE.length-1];LE.push(l.walk===0?{run:runMin(l)+5,walk:0,reps:1,extra:0}:{...l});render()},
+  lvdel:b=>{LE.splice(+b.dataset.i,1);render()},
+  lvcancel:()=>{LE=null;render()},
+  lvdef:()=>{LE=DEF_LEVELS.map(l=>({...l}));render()},
+  lvsave:()=>{S.levels=normalize({levels:LE}).levels;LE=null;save();render();toast('Livelli salvati')},
+  step:b=>{const k=b.dataset.k,[a,z]=LIM[k];S.settings[k]=clamp(S.settings[k]+ +b.dataset.d,a,z);save();render()},
+  export:async()=>{
+    const R=replay(),q=v=>`"${String(v).replace(/"/g,'""')}"`;
+    const rows=[['Data','Tipo','Livello','Corsa (min)','Camminata (min)','Fatica','Dolore','Valida','Note']];
+    for(const e of R.items){if(e.kind!=='uscita')continue;const I=R.info[e.id],l=S.levels[I.level-1];
+      rows.push([parseD(e.date).toLocaleDateString('it-IT'),e.tipo==='facile'?'Facile':'Normale',I.level,runMin(l),walkMin(l),e.fatica,e.dolore?'Sì':'No',I.counts?'Sì':'No',e.note])}
+    const csv='﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+    const r=await shareFile('diario-corsa.csv',csv,'text/csv');if(r)return;
+    try{await navigator.clipboard.writeText(csv);toast('Copiato: incollalo in Excel')}catch(e){openSheet(`<h2>Diario in formato CSV</h2><textarea rows="10" readonly>${esc(csv)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Chiudi</button></div>`)}
+  },
+  bcopy:async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup copiato: incollalo in una nota')}catch(e){openSheet(`<h2>Backup</h2><p class="small mute">Seleziona tutto e copia.</p><textarea rows="8" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Chiudi</button></div>`)}},
+  bfile:async()=>{await shareFile(`backup-corsa-${today()}.json`,JSON.stringify(S),'application/json')},
+  bpick:()=>$('bFile').click(),
+  hidei:()=>{try{localStorage.setItem(KEY+'-hint','1')}catch(e){}$('install').innerHTML=''},
+  bopen:()=>openSheet(`<h2>Ripristina backup</h2><p class="small mute">Incolla qui il testo del backup. Sostituisce i dati attuali.</p><textarea id="bText" rows="8"></textarea><p class="small mute" id="bMsg"></p><div class="row"><button class="btn red" data-act="brestore">Ripristina</button><button class="btn ghost" data-act="close">Annulla</button></div>`),
+  brestore:()=>{if(restore($('bText').value))closeSheet();else $('bMsg').textContent='Il testo non è un backup valido.'},
+  reset:()=>confirmSheet('Cancellare tutto?','Diario, livelli e impostazioni tornano come all\'inizio. Se vuoi, prima copia il backup.','doreset'),
+  doreset:()=>{S=fresh();closeSheet();tipoOggi=null;save();render();toast('Dati cancellati')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){e.preventDefault();ACT[b.dataset.act](b)}});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('input',e=>{const t=e.target;if(LE&&t.dataset.f){const v=Math.round(+t.value);if(Number.isFinite(v)){LE[+t.dataset.i][t.dataset.f]=Math.max(0,v);const d=t.closest('.lv').querySelector('.t');if(d)d.textContent=desc(normalize({levels:[LE[+t.dataset.i]]}).levels[0])}}});
+$('bFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const t=await f.text();if(!restore(t))toast('Il file non è un backup valido');e.target.value=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['oggi','livelli','diario','impostazioni'].includes(v)&&v!==view)show(v)});
+
+let mode='wait',ref=null,writing=false,dirty=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function save(){
+  S.updated=Date.now();saveLocal();if(!ref)return;
+  if(writing){dirty=true;return}
+  writing=true;render();
+  const body=JSON.parse(JSON.stringify(S));
+  try{await ref.set(body)}catch(e){
+    if(e&&e.code==='unavailable'){await sleep(700+Math.random()*900);try{await ref.set(body)}catch(e2){toast('Salvataggio non riuscito: i dati restano su questo dispositivo')}}
+    else if(e&&e.code==='quota_exceeded')toast('Spazio pieno: elimina qualche voce vecchia');
+    else toast('Salvataggio non riuscito: i dati restano su questo dispositivo');
+  }
+  writing=false;if(dirty){dirty=false;save()}else render();
+}
+
+const v0=location.hash.slice(1);if(['oggi','livelli','diario','impostazioni'].includes(v0))show(v0);
+render();
+mode='local';
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+let hid=false;try{hid=!!localStorage.getItem(KEY+'-hint')}catch(e){}
+if(!standalone&&!hid)$('install').innerHTML='<div class="advice">Per usarla come un\'app: in Safari tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b>. <button class="btn ghost" data-act="hidei" style="margin-top:6px">Ho capito</button></div>';
+render();
+}
+</script>
+</body>
+</html>

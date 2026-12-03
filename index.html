@@ -80,6 +80,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lv.done .n{background:var(--red);border-color:var(--red);color:#fff}.lv.cur .n{border:2px solid var(--red);color:var(--red)}
 .lv .t{font-weight:600}.lv .m{font-size:14px;color:var(--mute)}
 .lv .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chips{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--pale);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--red);border-color:var(--red);color:#fff}.chip.next{border:2px solid var(--red);color:var(--red);font-weight:600}.chip.skip{color:var(--mute);text-decoration:line-through}
+.sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--pale);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
 .ed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;grid-column:2}
 .ed label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
 input,textarea,select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
@@ -132,8 +136,8 @@ nav button[aria-current=page]{color:var(--red)}
     <div class="card" id="pacelab"></div>
     <div class="card" id="progress"></div>
   </section>
-  <section class="view" id="v-livelli" aria-label="Livelli">
-    <div class="card"><h2>Livelli</h2><p class="mute small" id="lvIntro"></p><div id="lvList"></div><div class="row" id="lvBtns" style="margin-top:12px"></div></div>
+  <section class="view" id="v-livelli" aria-label="Piano">
+    <div class="card"><h2>Il tuo piano</h2><p class="mute small" id="lvIntro"></p><div id="lvList"></div><div class="row" id="lvBtns" style="margin-top:12px"></div></div>
   </section>
   <section class="view" id="v-diario" aria-label="Diario">
     <div class="card"><h2>Minuti di corsa a settimana</h2><div id="weeks"></div></div>
@@ -152,7 +156,7 @@ nav button[aria-current=page]{color:var(--red)}
 </main>
 <nav aria-label="Sezioni">
   <button data-act="tab" data-v="oggi" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
-  <button data-act="tab" data-v="livelli"><svg viewBox="0 0 24 24"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg>Livelli</button>
+  <button data-act="tab" data-v="livelli"><svg viewBox="0 0 24 24"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg>Piano</button>
   <button data-act="tab" data-v="diario"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Diario</button>
   <button data-act="tab" data-v="impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Impostazioni</button>
 </nav>
@@ -200,18 +204,19 @@ const total=l=>runMin(l)+walkMin(l)+S.settings.warm+S.settings.cool;
 function replay(){
   const st=S.settings,n=S.levels.length;
   const items=[...S.log].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
-  let lv=1,c=0;const info={};
+  let lv=1,c=0;const info={},slots=S.levels.map(()=>[]),miss=S.levels.map(()=>0);
   for(const e of items){
-    if(e.kind==='livello'){lv=clamp(e.level,1,n);c=0;continue}
+    if(e.kind==='livello'){lv=clamp(e.level,1,n);c=0;for(let k=lv-1;k<n;k++){slots[k]=[];miss[k]=0}continue}
     const cur=Math.min(lv,n);let level=cur,counts=false,why='';
     if(e.tipo==='facile'){level=Math.max(1,cur-1);why='uscita facile'}
     else if(e.dolore)why='dolore';
     else if(e.fatica>=st.soglia)why='fatica '+e.fatica;
     else if(lv>n)why='programma finito';
-    else{counts=true;c++;if(c>=st.perLevel){lv++;c=0}}
+    else{counts=true;c++;slots[cur-1].push(e);if(c>=st.perLevel){lv++;c=0}}
+    if(e.tipo!=='facile'&&!counts&&lv<=n)miss[cur-1]++;
     info[e.id]={level,counts,why};
   }
-  return {lv,c,n,info,items,done:lv>n};
+  return {lv,c,n,info,items,done:lv>n,slots,miss};
 }
 const sessions=()=>S.log.filter(e=>e.kind==='uscita');
 function lastSession(){let L=null;for(const e of sessions())if(!L||e.date>L.date||(e.date===L.date&&e.ts>L.ts))L=e;return L}
@@ -266,7 +271,7 @@ function renderOggi(R){
   const remain=R.done?0:(R.n-R.lv)*st.perLevel+(st.perLevel-R.c);
   const doneV=R.n*st.perLevel-remain,pct=Math.round(doneV/(R.n*st.perLevel)*100);
   const minutes=sessions().reduce((s,e)=>s+runMin(S.levels[R.info[e.id].level-1]),0);
-  const end=addDays(today(),Math.ceil(remain*7/st.perWeek));
+  const pd=planDates(remain),end=pd.length?pd[pd.length-1]:today();
   $('progress').innerHTML=`<h2>Avanzamento</h2>
    <div class="kv"><span>${R.done?'Programma completato':`Livello ${R.lv}: uscite valide`}</span><b>${R.done?'✓':`${R.c} di ${st.perLevel}`}</b></div>
    <div class="ladder" aria-label="Livelli completati">${lad}</div>
@@ -275,9 +280,15 @@ function renderOggi(R){
    <p class="small mute" style="margin:10px 0 0">Un'uscita è valida se è Normale, con fatica sotto ${st.soglia} e senza dolore. Con ${st.perLevel} uscite valide passi al livello successivo.</p>`;
 }
 
+function planDates(count){
+  const st=S.settings,L=lastSession();let d=today();
+  if(L){const m=addDays(L.date,st.rest+1);if(m>d)d=m}
+  const out=[];for(let i=0;i<count;i++){out.push(d);const g=Math.floor((i+1)*7/st.perWeek)-Math.floor(i*7/st.perWeek);d=addDays(d,Math.max(g,st.rest+1))}
+  return out;
+}
 function renderLivelli(R){
   const st=S.settings;
-  $('lvIntro').textContent=`Ogni livello si completa con ${st.perLevel} uscite valide (fatica sotto ${st.soglia}, nessun dolore). Riscaldamento e defaticamento si aggiungono da soli.`;
+  $('lvIntro').textContent=`Ogni livello si completa con ${st.perLevel} uscite valide (fatica sotto ${st.soglia}, nessun dolore). Le date sono indicative: calcolate con ${st.perWeek} uscite a settimana e almeno ${st.rest} giorn${st.rest===1?'o':'i'} di riposo, si aggiornano da sole quando registri un'uscita.`;
   if(LE){
     $('lvList').innerHTML=LE.map((l,i)=>`<div class="lv"><div class="n">${i+1}</div><div class="t">${esc(desc(l))}</div>
       <div class="ed">${[['run','Corsa'],['walk','Cammina'],['reps','Ripeti'],['extra','Corsa fin.']].map(([f,t])=>`<label>${t}<input type="number" inputmode="numeric" data-i="${i}" data-f="${f}" value="${l[f]}"></label>`).join('')}</div>
@@ -285,11 +296,21 @@ function renderLivelli(R){
     $('lvBtns').innerHTML='<button class="btn" data-act="lvadd">+ Aggiungi livello</button><button class="btn red" data-act="lvsave">Salva livelli</button><button class="btn ghost" data-act="lvcancel">Annulla</button><button class="btn ghost" data-act="lvdef">Livelli originali</button>';
     return;
   }
-  $('lvList').innerHTML=S.levels.map((l,i)=>{const k=i+1,done=k<R.lv,cur=k===R.lv&&!R.done;
-    const stat=done?'completato':cur?`in corso · ${R.c} di ${st.perLevel}`:'';
+  const remain=R.done?0:(R.n-R.lv)*st.perLevel+(st.perLevel-R.c),dates=planDates(remain),tot=R.n*st.perLevel;
+  let di=0,num=0;
+  const list=S.levels.map((l,i)=>{const k=i+1,done=k<R.lv,cur=k===R.lv&&!R.done;
+    const chips=[];
+    for(let j=0;j<st.perLevel;j++){num++;const e=R.slots[i][j];
+      if(e)chips.push(`<span class="chip ok">${num} · ${fmtD(e.date)}</span>`);
+      else if(done)chips.push(`<span class="chip skip">${num} · saltata</span>`);
+      else{const d=dates[di++];chips.push(di===1?`<span class="chip next">${num} · prossima, ${d===today()?'oggi':fmtD(d)}</span>`:`<span class="chip">${num} · ~${fmtD(d)}</span>`)}}
+    const ms=R.miss[i];
     return `<div class="lv${done?' done':''}${cur?' cur':''}"><div class="n">${k}</div><div class="t">${esc(desc(l))}</div>
-    <div class="m">corsa ${runMin(l)}' · camminata ${walkMin(l)}' · totale ${total(l)}'${stat?' · <b>'+stat+'</b>':''}</div>
-    ${cur?'':`<div class="acts"><button class="btn" data-act="restart" data-l="${k}">Riparti da qui</button></div>`}</div>`}).join('');
+    <div class="m">corsa ${runMin(l)}' · camminata ${walkMin(l)}' · totale ${total(l)}'${ms?` · ${ms} uscit${ms===1?'a non valida':'e non valide'}, livello ripetuto`:''}</div>
+    <div class="chips">${chips.join('')}</div>
+    ${cur?'':`<div class="acts"><button class="btn ghost" data-act="restart" data-l="${k}">Riparti da qui</button></div>`}</div>`}).join('');
+  const valid=tot-remain;
+  $('lvList').innerHTML=`<div class="sum"><span>Uscite valide <b>${valid} di ${tot}</b></span><span>${R.done?'<b>Programma completato</b>':`Fine indicativa <b>${fmtD(dates[dates.length-1])}/${String(parseD(dates[dates.length-1]).getFullYear()).slice(2)}</b>`}</span></div>`+list;
   $('lvBtns').innerHTML='<button class="btn" data-act="lvedit">Modifica livelli</button>';
 }
 
